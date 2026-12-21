@@ -2,20 +2,10 @@
 
 ## DataTrees integration dependency
 
-The current integration checks pin DataTrees commit
-`e4c5d6e4ac237bd16a3906f1c030cba9e223f0e8`, which contains the Python 3.15,
-slots, and native field-documentation fixes. This is the same committed backend
-used by the workzone; the checks do not silently substitute an older package.
-
-Before publishing XDataTrees with these enhanced feature guarantees, release
-DataTrees first, update the Python minimum dependency to that published version,
-and replace the temporary Git override in `gearu.toml` and the test workflow
-with that published dependency. The existing `datatrees>=0.3.6` requirement
-remains sufficient for the older XML API; it does not promise those new fixes.
-
-The wheel and sdist do not include the preserved type-hint experiments. Source
-commits and pushes do not create a package release; versions remain unchanged
-until Gearu performs a separately requested release.
+XDataTrees requires DataTrees 0.3.8 or later for slots, InitVar forwarding and
+native field documentation. Gearu and GitHub Actions install the published
+dependency through the test extra. When raising the minimum, publish DataTrees
+first and update both `pyproject.toml` and `requirements.txt` before release.
 
 <!-- gearu:release:start -->
 ## Gearu Release Process

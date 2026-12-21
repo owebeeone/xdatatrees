@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[test]" "datatrees @ git+https://github.com/owebeeone/datatrees.git@e4c5d6e4ac237bd16a3906f1c030cba9e223f0e8"
+      - run: python -m pip install -e ".[test]"
       - run: python -m pytest -q
