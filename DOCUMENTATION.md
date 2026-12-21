@@ -10,6 +10,24 @@ Install xdatatrees from PyPI using pip:
 pip install xdatatrees
 ```
 
+### DataTrees and Python compatibility
+
+The workzone integration is verified on Python 3.10, 3.12, and 3.15 against the
+updated DataTrees backend. It covers XML round trips with `slots`, `frozen`,
+`kw_only`, `match_args`, and version-dependent `weakref_slot`, plus field docs.
+Native `dataclasses.Field.doc` is available on Python 3.14+ when the DataTrees
+backend supplies native documentation forwarding. Older Python versions retain
+DataTrees' metadata documentation.
+
+Use `@xdatatree(repr_=False)` to suppress generated representations without
+hiding Python's built-in `repr` in the decorator implementation. The older
+`repr=False` keyword remains accepted for compatibility; if both spellings are
+supplied, the older keyword takes precedence. Other unknown options are rejected.
+
+Both `Optional[T]` and `T | None` are supported for scalar and collection fields.
+The legacy checkout's optional-value change is retained and extended to normalize
+both annotation forms before choosing a collection handler.
+
 This will also install the core **datatrees** library as a dependency, since xdatatrees builds on it.
 
 ## **Core Features**

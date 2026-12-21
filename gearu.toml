@@ -1,0 +1,17 @@
+[project]
+name = "xdatatrees"
+branch = "main"
+remote = "origin"
+tag_prefix = "v"
+github_repo = "owebeeone/xdatatrees"
+
+[python]
+manifest = "pyproject.toml"
+version = "static"
+
+[release]
+checks = [
+  ["uvx", "--from", "uv>=0.14.0", "uv", "run", "--no-project", "--with-editable", ".[test]", "--with", "datatrees @ git+https://github.com/owebeeone/datatrees.git@e4c5d6e4ac237bd16a3906f1c030cba9e223f0e8", "--python", "3.10", "python", "-m", "pytest", "-q"],
+  ["uvx", "--from", "uv>=0.14.0", "uv", "run", "--no-project", "--with-editable", ".[test]", "--with", "datatrees @ git+https://github.com/owebeeone/datatrees.git@e4c5d6e4ac237bd16a3906f1c030cba9e223f0e8", "--python", "3.15", "python", "-m", "pytest", "-q"],
+  ["uv", "build", "--out-dir", "dist"],
+]

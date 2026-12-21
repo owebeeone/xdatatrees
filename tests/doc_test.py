@@ -77,7 +77,7 @@ def test_address_text_content_roundtrip():
     @xdatatree
     class Address:
         label: str = xfield(default='work', ftype=Attribute, doc='address label')
-        address: str = xfield(ftype=TextContent)
+        address: Optional[str] = xfield(ftype=TextContent)
 
     @xdatatree
     class Person:

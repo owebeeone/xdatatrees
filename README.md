@@ -10,6 +10,12 @@ XDataTrees extends Python's dataclasses through datatrees to provide a clean, de
 pip install xdatatrees
 ```
 
+Python 3.10, 3.12, and 3.15 are covered by the integration checks against the
+updated DataTrees backend. Prefer `repr_` for the representation option; the
+older `repr` keyword remains accepted. See [compatibility details](DOCUMENTATION.md#datatrees-and-python-compatibility)
+and the [release dependency notes](RELEASE.md#datatrees-integration-dependency)
+for the DataTrees fixes required by slots and native field documentation.
+
 ## Documentation
 
 This README provides a quick-start guide with basic usage examples.

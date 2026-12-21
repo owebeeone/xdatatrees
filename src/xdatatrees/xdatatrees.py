@@ -63,7 +63,7 @@ from datatrees import (
     get_scope,
 )
 from typing import Any, Optional, List, Dict, Tuple, Type, TYPE_CHECKING
-from types import FunctionType
+from types import FunctionType, UnionType
 import lxml.etree as etree
 import inspect
 import re
@@ -1152,10 +1152,15 @@ def _get_field_as_params(
 
 
 def _get_collector_type(annotation: Any) -> Tuple[type, bool]:
-    if hasattr(annotation, "__origin__") and hasattr(annotation, "__args__"):
-        # Assume it's a typing module annotation specifier.
-        container_type = annotation.__origin__
-        contained_types = annotation.__args__
+    container_type = typing.get_origin(annotation)
+    contained_types = typing.get_args(annotation)
+    if container_type in (typing.Union, UnionType):
+        if len(contained_types) != 2 or type(None) not in contained_types:
+            raise ValueError(f"Field {annotation=} is not a valid XML container type.")
+        contained_type = next(t for t in contained_types if t is not type(None))
+        return _get_collector_type(contained_type)
+
+    if container_type is not None:
 
         if container_type is list:
 
@@ -1198,7 +1203,8 @@ def _get_collector_type(annotation: Any) -> Tuple[type, bool]:
 
                 @classmethod
                 def to_contained_type(cls, value: Tuple[CONTAINED_TYPE]):
-                    return value
+                    # Element serializers consume lists of repeated values.
+                    return None if value is None else list(value)
 
             return TupleCollector
         
@@ -1322,7 +1328,7 @@ def _process_xdatatree(
     anno_getter: AnnotationsAccessor,
     clz,
     init,
-    repr,
+    repr_,
     eq,
     order,
     unsafe_hash,
@@ -1364,7 +1370,7 @@ def _process_xdatatree(
     return scoped_datatree(
         clz=clz,
         init=init,
-        repr_=repr,
+        repr_=repr_,
         eq=eq,
         order=order,
         unsafe_hash=unsafe_hash,
@@ -1393,7 +1399,7 @@ def xdatatree(
     /,
     *,
     init=True,
-    repr=True,
+    repr_=True,
     eq=True,
     order=False,
     unsafe_hash=False,
@@ -1404,10 +1410,18 @@ def xdatatree(
     chain_post_init=False,
     weakref_slot=False,
     provide_override_field=False,
+    **compat_options,
 ):
     """Python decorator similar to datatrees.datatree providing parameter injection,
     injection, binding and overrides for parameters deeper inside a tree of objects.
     """
+    # Keep the old keyword usable without naming a parameter after a built-in.
+    # If both spellings are supplied, the legacy keyword takes precedence.
+    repr_ = compat_options.pop("repr", repr_)
+    if compat_options:
+        unexpected = next(iter(compat_options))
+        raise TypeError(f"xdatatree() got an unexpected keyword argument {unexpected!r}")
+
     anno_getter = AnnotationsAccessor(scope=get_scope(2))
 
     def wrap(clz):
@@ -1415,7 +1429,7 @@ def xdatatree(
             anno_getter,
             clz,
             init,
-            repr,
+            repr_,
             eq,
             order,
             unsafe_hash,
